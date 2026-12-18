@@ -1,9 +1,37 @@
 {
-  "schemaVersion": "1.0",
-  "source": {"repository": "example/demo", "commitSha": "demo"},
-  "profile": {
-    "name": "Example Candidate",
-    "skills": [{"id":"csharp","name":"C#"}],
-    "experiences": [{"id":"demo","companyName":"Example Company","jobTitle":"Software Engineer","skills":["SQL Server"],"projects":[{"id":"demo-mcp","name":"MCP server","description":"MCP server under development","maturity":"In development","skills":["MCP"]}]}]
-  }
+  "name": "Example Candidate",
+  "skills": [
+    {
+      "id": "csharp",
+      "name": "C#"
+    }
+  ],
+  "experiences": [
+    {
+      "id": "demo",
+      "companyName": "Example Company",
+      "jobTitle": "Software Engineer",
+      "skills": [
+        "SQL Server"
+      ],
+      "projects": [
+        {
+          "id": "demo-mcp",
+          "name": "MCP server",
+          "description": "MCP server under development",
+          "maturity": "In development",
+          "skills": [
+            "MCP"
+          ]
+        }
+      ],
+      "description": "Built a distributed inventory application."
+    }
+  ],
+  "schemaVersion": 1,
+  "sourceCommitSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "aiProjectIds": [
+    "demo-mcp"
+  ],
+  "projects": []
 }
