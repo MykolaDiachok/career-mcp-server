@@ -1,39 +1,13 @@
 # CareerMCP
 
-Private, evidence-based career assistant for Synology DS918+ using ASP.NET Core 10 and the official C# MCP SDK. This initial MVP reads a structured profile and exposes six Streamable HTTP tools. It does not generate resumes yet.
+Evidence-based career assistant using ASP.NET Core 10 and the official C# MCP SDK. Reads the published GitHub CV as the single source of professional facts and exposes authenticated Streamable HTTP at `/mcp`. No document generation is implemented.
 
-## Run locally
+Open `CareerMcp.sln` in Rider and follow [local development](docs/local-development.md) for SDK selection, secure User Secrets setup, Run/Debug, testing and client configurations. The Development launch profile binds to http://127.0.0.1:8085; `/health` checks liveness.
 
-Requires .NET 10 SDK. PowerShell:
+The default source is https://mykoladiachok.github.io/react-cv/resume.json. The importer accepts the flat public schema with integer schemaVersion 1 and preserves optional sourceCommitSha, ongoing employment dates, education, languages, projects and AI references. Optional fields remain absent when the source omits them. Professional records are never copied into local fixtures; scripts/sample-profile.json is synthetic.
 
-    $env:Career__AccessToken = [Convert]::ToHexString([System.Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
-    $env:Career__ProfileFile = "$PWD/scripts/sample-profile.json"
-    dotnet run --project src/CareerMcp.Server --urls http://127.0.0.1:8085
+Tools: get_profile, get_experience, get_skills, get_projects, refresh_profile, match_job_requirements. Matching returns literal evidence and project maturity, not semantic matching, an ATS score or proof of qualifications. Missing evidence is reported as not_verified.
 
-Connect a client supporting Streamable HTTP and custom headers to http://127.0.0.1:8085/mcp with Authorization: Bearer <secret>. GET /health checks liveness only. Client compatibility must be verified individually.
+Build and validate with `dotnet build -c Release`, `dotnet test -c Release --no-build`, and `bash scripts/smoke-test.sh`. Windows and live endpoint runners are documented in the development guide. See [verified results and pending work](docs/implementation-status.md).
 
-For the live candidate remove Career__ProfileFile and ensure https://mykoladiachok.github.io/react-cv/resume.json is deployed. The server validates schema version, fetches only from configuration (not MCP arguments), caches a valid response in memory and labels stale results when refresh fails. No job-application data is stored in this MVP.
-
-## Synology
-
-Build in Container Manager from compose.yaml or use Docker Compose. Create a private .env from .env.example and set the random token; never commit it. The initial mapping binds only to NAS loopback. Use a private HTTPS reverse proxy or VPN with TLS and restrict firewall access before changing the binding. Do not expose the port on a public router. The static bearer authentication is intended only for personal trusted clients; browser-origin requests are disabled. Cloud MCP clients requiring OAuth or public endpoints need a separate design.
-
-## Source contract
-
-Consumes the public [resume schema v1](https://github.com/MykolaDiachok/react-cv/blob/master/docs/resume-schema.md): a flat JSON object, integer schemaVersion 1, optional sourceCommitSha, experiences, projects, and aiProjectIds referencing projects in their original collections. Experience descriptions use description, not shotDescription.
-
-The public export is maintained in react-cv. Verify the deployed endpoint before connecting a real profile. The local sample is synthetic and mirrors the published contract.
-
-## Tools
-
-get_profile, get_experience, get_skills, get_projects, refresh_profile, match_job_requirements.
-
-Matching is a literal heuristic, not semantic matching, ATS scoring, or proof of a qualification. It returns evidence text, stable IDs and project maturity where supplied. Clients should not claim production experience based on prototypes or work in progress.
-
-## Validation
-
-CI compiles the project, executes an HTTP MCP smoke test with synthetic data, and builds the container. Initial authoring environment lacked .NET and Docker, so no successful build is claimed until CI runs.
-
-## Next
-
-Verify the published JSON endpoint; confirm integration build and tests; publish versioned GHCR image; deploy privately on NAS; implement semantic evidence validation and DOCX/PDF generation.
+Dockerfile and compose.yaml remain available for private deployment, but no deployment or image publishing is part of this work. Static bearer authentication is for trusted personal clients; browser Origin requests are rejected. No public port exposure, OAuth, persistent storage, PDF or DOCX generation is provided.

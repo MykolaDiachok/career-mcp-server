@@ -10,6 +10,7 @@ if (string.IsNullOrWhiteSpace(token) || token.Length < 32)
     throw new InvalidOperationException("Set Career__AccessToken to a secret of at least 32 characters.");
 
 builder.Services.AddSingleton(options);
+builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddHttpClient("profile", client => client.Timeout = TimeSpan.FromSeconds(15))
     .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
 builder.Services.AddSingleton<ProfileProvider>();

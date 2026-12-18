@@ -12,7 +12,7 @@ public sealed class CareerOptions
 
 public sealed record ProfileSnapshot(JsonElement Data, DateTimeOffset FetchedAt, bool IsStale);
 
-public sealed class ProfileProvider(IHttpClientFactory factory, CareerOptions options)
+public sealed class ProfileProvider(IHttpClientFactory factory, CareerOptions options, TimeProvider clock)
 {
     private readonly SemaphoreSlim _gate = new(1, 1);
     private ProfileSnapshot? _current;
@@ -24,7 +24,7 @@ public sealed class ProfileProvider(IHttpClientFactory factory, CareerOptions op
         try
         {
             if (!refresh && _current is { IsStale: false } cached &&
-                DateTimeOffset.UtcNow - cached.FetchedAt < TimeSpan.FromMinutes(Math.Clamp(options.CacheDurationMinutes, 1, 1440)))
+                clock.GetUtcNow() - cached.FetchedAt < TimeSpan.FromMinutes(Math.Clamp(options.CacheDurationMinutes, 1, 1440)))
                 return cached;
             try
             {
@@ -61,7 +61,7 @@ public sealed class ProfileProvider(IHttpClientFactory factory, CareerOptions op
                     version.ValueKind != JsonValueKind.Number || !version.TryGetInt32(out var schemaVersion) || schemaVersion != 1 ||
                     !root.TryGetProperty("experiences", out var experiences) || experiences.ValueKind != JsonValueKind.Array)
                     throw new InvalidDataException("Expected public resume JSON schema version 1.");
-                _current = new(root.Clone(), DateTimeOffset.UtcNow, false);
+                _current = new(root.Clone(), clock.GetUtcNow(), false);
                 return _current;
             }
             catch (Exception ex) when (ex is HttpRequestException or IOException or InvalidDataException or JsonException or InvalidOperationException or TaskCanceledException)

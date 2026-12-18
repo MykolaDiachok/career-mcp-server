@@ -4,3 +4,10 @@
 data/
 resumes/
 *.user
+
+.idea/
+.vs/
+*.suo
+.dotnet/
+TestResults/
+*.log

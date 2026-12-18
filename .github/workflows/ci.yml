@@ -12,6 +12,7 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: "10.0.x"
-      - run: dotnet build src/CareerMcp.Server/CareerMcp.Server.csproj -c Release
+      - run: dotnet build -c Release
+      - run: dotnet test -c Release --no-build
       - run: bash scripts/smoke-test.sh
       - run: docker build -t career-mcp:ci .
