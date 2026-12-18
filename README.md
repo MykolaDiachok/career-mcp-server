@@ -20,21 +20,9 @@ Build in Container Manager from compose.yaml or use Docker Compose. Create a pri
 
 ## Source contract
 
-Add a static endpoint to react-cv: src/pages/resume.json.ts:
+Consumes the public [resume schema v1](https://github.com/MykolaDiachok/react-cv/blob/master/docs/resume-schema.md): a flat JSON object, integer schemaVersion 1, optional sourceCommitSha, experiences, projects, and aiProjectIds referencing projects in their original collections. Experience descriptions use description, not shotDescription.
 
-    import type { APIRoute } from 'astro';
-    import { cvEn } from '../data/cv-en.ts';
-    export const prerender = true;
-    export const GET: APIRoute = () => new Response(
-      JSON.stringify({
-        schemaVersion: '1.0',
-        source: { repository: 'MykolaDiachok/react-cv', commitSha: import.meta.env.GITHUB_SHA ?? null },
-        profile: cvEn,
-      }),
-      { headers: { 'Content-Type': 'application/json' } },
-    );
-
-The CV repository owner must review the exported fields before publishing; do not introduce new personal data. Verify CI, JSON artifact and live endpoint. Environment-variable availability must be confirmed in the Astro build.
+The public export is maintained in react-cv. Verify the deployed endpoint before connecting a real profile. The local sample is synthetic and mirrors the published contract.
 
 ## Tools
 
@@ -48,4 +36,4 @@ CI compiles the project, executes an HTTP MCP smoke test with synthetic data, an
 
 ## Next
 
-Publish JSON endpoint; confirm build and tests; publish versioned GHCR image; deploy privately on NAS; implement semantic evidence validation and DOCX/PDF generation.
+Verify the published JSON endpoint; confirm integration build and tests; publish versioned GHCR image; deploy privately on NAS; implement semantic evidence validation and DOCX/PDF generation.

@@ -58,10 +58,9 @@ public sealed class ProfileProvider(IHttpClientFactory factory, CareerOptions op
                 var root = document.RootElement;
                 if (root.ValueKind != JsonValueKind.Object ||
                     !root.TryGetProperty("schemaVersion", out var version) ||
-                    version.ValueKind != JsonValueKind.String || version.GetString() != "1.0" ||
-                    !root.TryGetProperty("profile", out var profile) || profile.ValueKind != JsonValueKind.Object ||
-                    !profile.TryGetProperty("experiences", out var experiences) || experiences.ValueKind != JsonValueKind.Array)
-                    throw new InvalidDataException("Expected CareerMCP profile schema 1.0.");
+                    version.ValueKind != JsonValueKind.Number || !version.TryGetInt32(out var schemaVersion) || schemaVersion != 1 ||
+                    !root.TryGetProperty("experiences", out var experiences) || experiences.ValueKind != JsonValueKind.Array)
+                    throw new InvalidDataException("Expected public resume JSON schema version 1.");
                 _current = new(root.Clone(), DateTimeOffset.UtcNow, false);
                 return _current;
             }

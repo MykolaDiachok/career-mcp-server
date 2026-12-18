@@ -32,12 +32,22 @@ headers["MCP-Protocol-Version"] = init["result"]["protocolVersion"]
 request("notifications/initialized", {})
 listed = request("tools/list", {}, 2)
 assert "get_profile" in [t["name"] for t in listed["result"]["tools"]], listed
-matched = request("tools/call", {"name":"match_job_requirements","arguments":{"requirements":["C#","Kubernetes","MCP"]}}, 3)
+matched = request("tools/call", {"name":"match_job_requirements","arguments":{"requirements":["C#","Kubernetes","MCP","distributed inventory application"]}}, 3)
 result = matched["result"]
 assert not result.get("isError"), result
 serialized = json.loads(result["content"][0]["text"])
 rows = serialized["data"]
-assert [r["status"] for r in rows] == ["literal_evidence_found","not_verified","literal_evidence_found"], rows
+assert [r["status"] for r in rows] == ["literal_evidence_found","not_verified","literal_evidence_found","literal_evidence_found"], rows
 assert any(e["maturity"] == "In development" for e in rows[2]["evidence"]), rows
+profile = request("tools/call", {"name":"get_profile","arguments":{}}, 4)["result"]
+assert not profile.get("isError"), profile
+profile_data = json.loads(profile["content"][0]["text"])
+assert profile_data["sourceCommitSha"] == "a"*40, profile_data
+assert profile_data["data"]["schemaVersion"] == 1
+projects = request("tools/call", {"name":"get_projects","arguments":{}}, 5)["result"]
+assert not projects.get("isError"), projects
+projects_data = json.loads(projects["content"][0]["text"])["data"]
+assert projects_data["aiProjectIds"] == ["demo-mcp"], projects_data
+assert projects_data["employment"][0]["projects"][0]["maturity"] == "In development"
 print("MCP profile/matching smoke test passed")
 PY
