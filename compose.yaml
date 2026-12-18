@@ -1,0 +1,17 @@
+services:
+  career-mcp:
+    build: .
+    platform: linux/amd64
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8085:8080"
+    environment:
+      Career__AccessToken: "${CAREER_MCP_ACCESS_TOKEN:?Set a long random token}"
+      Career__ProfileUrl: https://mykoladiachok.github.io/react-cv/resume.json
+      Career__CacheDurationMinutes: "60"
+    mem_limit: 1g
+    cpus: 2.0
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL

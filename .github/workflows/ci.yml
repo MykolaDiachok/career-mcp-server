@@ -1,0 +1,17 @@
+name: CI
+on:
+  pull_request:
+  push:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - run: dotnet build src/CareerMcp.Server/CareerMcp.Server.csproj -c Release
+      - run: bash scripts/smoke-test.sh
+      - run: docker build -t career-mcp:ci .
